@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Architecture Overview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #232F3E 0%, #1a1f2e 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #FF9900;
+        }
+
+        .description {
+            font-size: 1.1em;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .diagram-container {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .architecture-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .component {
+            position: relative;
+            width: 280px;
+            padding: 25px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #F5F5F5 100%);
+            border: 2px solid #232F3E;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .component:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 24px rgba(255, 153, 0, 0.3);
+            border-color: #FF9900;
+        }
+
+        .component-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .component-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #232F3E;
+            margin-bottom: 5px;
+        }
+
+        .component-desc {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .arrow {
+            width: 3px;
+            height: 25px;
+            background: linear-gradient(to bottom, #FF9900, #FF9900);
+            position: relative;
+            margin: 5px 0;
+        }
+
+        .arrow::after {
+            content: '↓';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5em;
+            color: #FF9900;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #FF9900;
+            padding-bottom: 15px;
+        }
+
+        .modal-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+
+        .modal-title {
+            font-size: 1.5em;
+            color: #232F3E;
+            margin: 0;
+        }
+
+        .modal-description {
+            font-size: 1em;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .modal-features {
+            background: #F5F5F5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .modal-features h4 {
+            color: #FF9900;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .modal-features ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .modal-features li {
+            color: #666;
+            font-size: 0.9em;
+            padding: 4px 0;
+        }
+
+        .modal-features li::before {
+            content: '• ';
+            color: #FF9900;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .close-btn {
+            float: right;
+            font-size: 2em;
+            font-weight: bold;
+            color: #FF9900;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #232F3E;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .project-header {
+            background: linear-gradient(135deg, #FF9900 0%, #FF8C00 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(255, 153, 0, 0.2);
+        }
+
+        .project-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .project-subtitle {
+            font-size: 0.95em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        footer {
+            text-align: center;
+            color: #999;
+            margin-top: 40px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .component {
+                width: 100%;
+                max-width: 280px;
+            }
+
+            .diagram-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="project-header">
+            <div class="project-title">📊 Project 1 – Production-Ready AWS Web App</div>
+            <div class="project-subtitle">Enterprise AWS Architecture: EC2 + Auto Scaling + ALB + IAM Security + S3 Storage + CloudWatch Monitoring</div>
+        </div>
+
+        <header>
+            <h1>AWS Architecture Overview</h1>
+            <p class="description">
+                A production-grade AWS cloud infrastructure with enterprise-level security, auto-scaling capabilities, 
+                and comprehensive monitoring. This architecture ensures high availability, fault tolerance, and secure access control.
+            </p>
+        </header>
+
+        <div class="diagram-container">
+            <div class="architecture-diagram">
+                <!-- IAM Security Layer -->
+                <div class="component" data-component="iam">
+                    <div class="component-icon">🔐</div>
+                    <div class="component-title">IAM</div>
+                    <div class="component-desc">Identity & Access Management</div>
+                </div>
+
+                <div class="arrow"></div>
+
+                <!-- User -->
+                <div class="component" data-component="user">
+                    <div class="component-icon">👤</div>
+                    <div class="component-title">User</div>
+                    <div class="component-desc">End-user or client</div>
+                </div>
+
+                <div class="arrow"></div>
+
+                <!-- Application Load Balancer -->
+                <div class="component" data-component="alb">
+                    <div class="component-icon">⚖️</div>
+                    <div class="component-title">ALB</div>
+                    <div class="component-desc">Application Load Balancer</div>
+                </div>
+
+                <div class="arrow"></div>
+
+                <!-- Auto Scaling Group -->
+                <div class="component" data-component="asg">
+                    <div class="component-icon">📈</div>
+                    <div class="component-title">Auto Scaling Group</div>
+                    <div class="component-desc">Automatic instance scaling</div>
+                </div>
+
+                <div class="arrow"></div>
+
+                <!-- EC2 Instances -->
+                <div class="component" data-component="ec2">
+                    <div class="component-icon">💻</div>
+                    <div class="component-title">EC2 Instances</div>
+                    <div class="component-desc">Virtual servers</div>
+                </div>
+
+                <div class="arrow"></div>
+
+                <!-- S3 -->
+                <div class="component" data-component="s3">
+                    <div class="component-icon">📦</div>
+                    <div class="component-title">S3</div>
+                    <div class="component-desc">Object storage service</div>
+                </div>
+
+                <div class="arrow"></div>
+
+                <!-- CloudWatch -->
+                <div class="component" data-component="cloudwatch">
+                    <div class="component-icon">📊</div>
+                    <div class="component-title">CloudWatch</div>
+                    <div class="component-desc">Monitoring & logging</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2026 Production-Ready AWS Web App | Enterprise Architecture with IAM Security, Auto Scaling, and CloudWatch Monitoring</p>
+            <p style="color: #666; font-size: 0.85em; margin-top: 8px;">AWS Stack: EC2 • Auto Scaling • ALB • IAM • S3 • CloudWatch | Built with HTML5, CSS3, and Vanilla JavaScript</p>
+        </footer>
+    </div>
+
+    <!-- Modal for component details -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <div class="modal-header">
+                <div class="modal-icon" id="modalIcon"></div>
+                <h2 class="modal-title" id="modalTitle"></h2>
+            </div>
+            <p class="modal-description" id="modalDescription"></p>
+            <div class="modal-features">
+                <h4>Key Features:</h4>
+                <ul id="modalFeatures"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const componentData = {
+            iam: {
+                icon: '🔐',
+                title: 'IAM (Identity & Access Management)',
+                description: 'Enterprise-grade security layer that controls access to all AWS resources. Manages authentication and authorization for users, applications, and services with granular permissions and role-based access control.',
+                features: [
+                    'User authentication and authorization',
+                    'Role-based access control (RBAC)',
+                    'Fine-grained permission policies',
+                    'Secures EC2, S3, and ALB access',
+                    'Multi-factor authentication (MFA) support',
+                    'Audit logging and compliance tracking'
+                ]
+            },
+            user: {
+                icon: '👤',
+                title: 'User',
+                description: 'End-users or clients accessing your application through the internet. Authenticated via IAM and routed through the ALB to ensure secure, load-balanced access to your infrastructure.',
+                features: [
+                    'Web browser or mobile application',
+                    'IAM-authenticated access',
+                    'Sends HTTP/HTTPS requests via ALB',
+                    'Receives responses from load balancer',
+                    'Part of the client tier'
+                ]
+            },
+            alb: {
+                icon: '⚖️',
+                title: 'Application Load Balancer (ALB)',
+                description: 'Enterprise-grade load balancer that distributes incoming traffic across multiple EC2 instances. Provides high availability, fault tolerance, and secure SSL/TLS termination with IAM-managed security policies.',
+                features: [
+                    'Intelligent traffic distribution across EC2 instances',
+                    'Continuous health checks on backend instances',
+                    'SSL/TLS termination with certificate management',
+                    'Layer 7 (Application layer) routing',
+                    'Multi-AZ high availability and auto-failover',
+                    'IAM-secured access control'
+                ]
+            },
+            asg: {
+                icon: '📈',
+                title: 'Auto Scaling Group',
+                description: 'Intelligent automation layer that dynamically scales EC2 capacity based on real-time demand. Monitors CloudWatch metrics to maintain optimal performance and cost efficiency while ensuring zero-downtime deployments.',
+                features: [
+                    'Automatic EC2 instance provisioning and termination',
+                    'CloudWatch-based metric monitoring (CPU, memory)',
+                    'Custom scaling policies and thresholds',
+                    'Seamless ALB integration for load balancing',
+                    'Scheduled and predictive scaling strategies',
+                    'Multi-AZ deployment for high availability'
+                ]
+            },
+            ec2: {
+                icon: '💻',
+                title: 'EC2 Instances',
+                description: 'Production-grade virtual servers orchestrated by Auto Scaling Group. Securely access S3 storage via IAM roles and send metrics to CloudWatch for real-time monitoring and automated scaling decisions.',
+                features: [
+                    'Scalable compute capacity in the cloud',
+                    'Runs production application and web servers',
+                    'Linux/Windows with auto-scaling orchestration',
+                    'IAM role-based secure S3 access',
+                    'CloudWatch metrics and logging integration',
+                    'Horizontal scaling via Auto Scaling Group'
+                ]
+            },
+            s3: {
+                icon: '📦',
+                title: 'Amazon S3',
+                description: 'Enterprise object storage with IAM-controlled access, versioning, and encryption. Stores static assets, application data, and backups with 99.99% availability and automatic disaster recovery capabilities.',
+                features: [
+                    'Secure object storage with IAM access control',
+                    '99.99% durability and availability SLA',
+                    'Versioning and encryption at rest',
+                    'Static website and asset serving',
+                    'Automated backup and disaster recovery',
+                    'CloudFront CDN integration for global distribution'
+                ]
+            },
+            cloudwatch: {
+                icon: '📊',
+                title: 'CloudWatch',
+                description: 'Comprehensive monitoring and observability platform that drives Auto Scaling decisions. Collects real-time metrics, logs, and custom data from all infrastructure components for proactive monitoring and automated scaling.',
+                features: [
+                    'Real-time metrics from EC2, ALB, ASG',
+                    'Centralized application and system logs',
+                    'Smart alarms and threshold-based triggers',
+                    'Automated notifications and Auto Scaling',
+                    'Custom metrics and dashboards',
+                    'Log analysis and forensic investigation'
+                ]
+            }
+        };
+
+        // Add click event listeners to components
+        document.querySelectorAll('.component').forEach(component => {
+            component.addEventListener('click', function() {
+                const componentId = this.getAttribute('data-component');
+                openModal(componentId);
+            });
+        });
+
+        function openModal(componentId) {
+            const data = componentData[componentId];
+            if (!data) return;
+
+            document.getElementById('modalIcon').textContent = data.icon;
+            document.getElementById('modalTitle').textContent = data.title;
+            document.getElementById('modalDescription').textContent = data.description;
+
+            const featuresList = document.getElementById('modalFeatures');
+            featuresList.innerHTML = '';
+            data.features.forEach(feature => {
+                const li = document.createElement('li');
+                li.textContent = feature;
+                featuresList.appendChild(li);
+            });
+
+            document.getElementById('modal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('show');
+        }
+
+        // Close modal when clicking outside of it
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Close modal with Escape key
+        window.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
